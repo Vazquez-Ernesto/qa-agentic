@@ -9,6 +9,10 @@ Read and follow `AGENTS.md` before any change. It contains the governance rules,
 - `npm run report:generate && npm run report:open` — Allure report
 - `npm run history` — last runs stored in SQLite
 - `npm run lint:report -- <report.json>` — validate a bug report draft
+- `npm run design -- models/<target>/<feature>.json` — TestDesigner: generate scenarios, spec and coverage
+
+## Agents
+- `test-designer` (`.claude/agents/test-designer.md`)
 
 ## Skills
 Project skills live in `.claude/skills/`: `qa-test-design`, `qa-bug-report`, `qa-evidence-review`.

@@ -25,7 +25,22 @@ npm run report:generate  # build Allure report from allure-results/
 npm run report:open      # open it
 npm run history          # last runs from SQLite (.qa-history/history.db)
 npm run lint:report -- examples/bug-report.example.json
+npm run design -- models/saucedemo/login.json models/saucedemo/checkout-information.json
 ```
+
+## TestDesigner (Phase 2)
+Describe a form in a **feature model** (`models/<target>/<feature>.json`): fields, `data-test` ids, valid samples and the **observed** error messages (oracles). Then:
+
+```bash
+npm run design -- models/saucedemo/checkout-information.json
+```
+
+It generates, deterministically:
+- Scenarios: happy path, one negative per required field, BVA (max / max+1) per length rule — each varying exactly one field.
+- `tests/e2e/generated/<target>/<feature>.spec.ts`: a Playwright spec that uses the governed fixtures (guard + evidence + history).
+- `design/coverage/<target>-<feature>.md`: scenario and field coverage matrix.
+
+Governance applies before generation: models whose `baseUrl` is not an authorized target are rejected. Models without oracles are rejected too: no oracle, no assertion.
 
 ## Governance
 See [AGENTS.md](AGENTS.md). In short:
@@ -43,7 +58,7 @@ See [AGENTS.md](AGENTS.md). In short:
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Repo, governance, Playwright, evidence, Allure, SQLite, linter, framework tests | ✅ |
-| 2 | TestDesigner agent: scenario generation for allowlisted targets | ⏳ |
+| 2 | TestDesigner agent: feature models → scenarios → generated specs + coverage | ✅ |
 | 3 | FunctionalValidator: oracle-based checks across views | ⏳ |
 | 4 | BugAnalyzer: classification, reproducibility, duplicate detection | ⏳ |
 | 5 | ReportGenerator + dashboards; second target (AcademyBugs) with precision/recall vs planted bugs | ⏳ |

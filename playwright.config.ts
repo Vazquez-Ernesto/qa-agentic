@@ -23,7 +23,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    // Firefox under 4 parallel workers measured up to ~20s per test (Chromium 2-7s) and hit the
+    // 30s default on a loaded machine. Extra headroom for startup cost, not for product slowness.
+    { name: 'firefox', timeout: 60_000, use: { ...devices['Desktop Firefox'] } },
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
   ],
 });

@@ -18,11 +18,17 @@ These rules apply to every human and AI agent working in this repository.
 | Evidence | `src/evidence/` | Console/page-error capture, attachments |
 | History | `src/history/` | SQLite traceability (runs, results) via `node:sqlite` |
 | Reporting | `src/reporting/` | Bug report model, formatter and linter |
-| CLI | `src/cli/` | `history` and `lint:report` commands |
-| E2E | `tests/e2e/` | Playwright specs per target + page objects in `tests/pages/` |
+| Design (TestDesigner) | `src/design/` | Feature model → scenarios (positive/negative/BVA) → generated Playwright spec + coverage matrix |
+| Models | `models/<target>/` | Feature models (JSON). The single source of truth for generated specs |
+| CLI | `src/cli/` | `history`, `lint:report` and `design` commands |
+| E2E | `tests/e2e/` | Hand-written specs per target, page objects in `tests/pages/`, generated specs in `tests/e2e/generated/` |
 | Unit | `tests/unit/` | Vitest tests of the framework itself |
 
-Planned agents (next phases): RequirementAnalyzer, TestDesigner, FunctionalValidator, BugAnalyzer, ReportGenerator — always operating on authorized targets only.
+Agents:
+- **TestDesigner** (`.claude/agents/test-designer.md`): deterministic core in `src/design/`, orchestrated by Claude Code. The LLM decides *what* to model; the code decides *how* to generate.
+- Planned: FunctionalValidator, BugAnalyzer, ReportGenerator — always operating on authorized targets only.
+
+Generated specs (`tests/e2e/generated/**`) are never edited by hand: change the model and run `npm run design`.
 
 ## 3. Code rules
 - TypeScript strict, executed natively by Node 24 (erasable syntax only: no `enum`, no parameter properties, no `namespace`).

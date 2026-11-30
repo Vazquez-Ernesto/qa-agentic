@@ -16,8 +16,8 @@ description: Design test scenarios (positive, negative, boundary, consistency, e
 3. Add boundary values for every numeric or length input (min-1, min, max, max+1).
 4. Add at least one consistency check across views (e.g. price in list = price in cart = price in summary).
 5. Implement:
-   - Page object in `tests/pages/` using `getByTestId` (data-test).
-   - Spec in `tests/e2e/<target>/` importing `test, expect` from `tests/fixtures.ts` (it installs the guard and evidence).
+   - **Forms with field rules** (required, max length): describe them in `models/<target>/<feature>.json` and run `npm run design -- <model>`. The TestDesigner generates positive, required-negative and BVA scenarios, the spec in `tests/e2e/generated/<target>/` and the coverage matrix in `design/coverage/`. Never edit generated specs by hand.
+   - **Flows with custom oracles** (sums, sorting, cross-view consistency): page object in `tests/pages/` using `getByTestId` (data-test) and a hand-written spec in `tests/e2e/<target>/` importing `test, expect` from `tests/fixtures.ts` (it installs the guard and evidence).
    - Functions ≤ 20 lines; reuse existing page objects.
 6. Stop checkout flows before the final confirmation step.
 7. Run `npm run typecheck` and the new spec. Show real output; never claim a pass you did not see.

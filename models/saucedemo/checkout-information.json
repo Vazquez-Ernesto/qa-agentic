@@ -1,0 +1,45 @@
+{
+  "target": "saucedemo",
+  "baseUrl": "https://www.saucedemo.com",
+  "feature": "checkout-information",
+  "title": "Checkout information form",
+  "idPrefix": "CHKINFO",
+  "setup": [
+    { "type": "goto", "path": "/" },
+    { "type": "fill", "testId": "username", "value": "standard_user" },
+    { "type": "fill", "testId": "password", "value": "secret_sauce" },
+    { "type": "click", "testId": "login-button" },
+    { "type": "click", "testId": "add-to-cart-sauce-labs-backpack" },
+    { "type": "click", "testId": "shopping-cart-link" },
+    { "type": "click", "testId": "checkout" }
+  ],
+  "fields": [
+    {
+      "name": "firstName",
+      "label": "First Name",
+      "testId": "firstName",
+      "validSample": "Ada",
+      "required": true,
+      "requiredError": "First Name is required"
+    },
+    {
+      "name": "lastName",
+      "label": "Last Name",
+      "testId": "lastName",
+      "validSample": "Lovelace",
+      "required": true,
+      "requiredError": "Last Name is required"
+    },
+    {
+      "name": "postalCode",
+      "label": "Postal Code",
+      "testId": "postalCode",
+      "validSample": "1000",
+      "required": true,
+      "requiredError": "Postal Code is required"
+    }
+  ],
+  "submit": { "testId": "continue" },
+  "success": { "urlPattern": "checkout-step-two\\.html" },
+  "error": { "testId": "error" }
+}

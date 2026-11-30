@@ -1,0 +1,31 @@
+{
+  "target": "saucedemo",
+  "baseUrl": "https://www.saucedemo.com",
+  "feature": "login-form",
+  "title": "Login form",
+  "idPrefix": "LOGIN",
+  "setup": [
+    { "type": "goto", "path": "/" }
+  ],
+  "fields": [
+    {
+      "name": "username",
+      "label": "Username",
+      "testId": "username",
+      "validSample": "standard_user",
+      "required": true,
+      "requiredError": "Username is required"
+    },
+    {
+      "name": "password",
+      "label": "Password",
+      "testId": "password",
+      "validSample": "secret_sauce",
+      "required": true,
+      "requiredError": "Password is required"
+    }
+  ],
+  "submit": { "testId": "login-button" },
+  "success": { "urlPattern": "inventory\\.html" },
+  "error": { "testId": "error" }
+}
