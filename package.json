@@ -17,7 +17,8 @@
     "report:open": "allure open allure-report",
     "history": "node --no-warnings src/cli/history.ts",
     "lint:report": "node --no-warnings src/cli/lint-report.ts",
-    "design": "node --no-warnings src/cli/design.ts"
+    "design": "node --no-warnings src/cli/design.ts",
+    "design:check": "node --no-warnings src/cli/design-check.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",

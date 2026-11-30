@@ -41,8 +41,10 @@ Generated specs (`tests/e2e/generated/**`) are never edited by hand: change the 
 ```bash
 npm run typecheck
 npm run test:unit
+npm run design:check
 npm run test:e2e
 ```
+CI (`.github/workflows/ci.yml`) runs the same steps on every push to `main` and every pull request.
 If a test fails, show the output. Never skip or disable a test to make a run green. Known planted defects use `test.fail()` with a description.
 
 ## 5. Git

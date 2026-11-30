@@ -10,6 +10,7 @@ Read and follow `AGENTS.md` before any change. It contains the governance rules,
 - `npm run history` — last runs stored in SQLite
 - `npm run lint:report -- <report.json>` — validate a bug report draft
 - `npm run design -- models/<target>/<feature>.json` — TestDesigner: generate scenarios, spec and coverage
+- `npm run design:check` — fail if generated specs are out of sync with their models
 
 ## Agents
 - `test-designer` (`.claude/agents/test-designer.md`)

@@ -40,7 +40,12 @@ It generates, deterministically:
 - `tests/e2e/generated/<target>/<feature>.spec.ts`: a Playwright spec that uses the governed fixtures (guard + evidence + history).
 - `design/coverage/<target>-<feature>.md`: scenario and field coverage matrix.
 
+`npm run design:check` regenerates every model in memory and fails if a committed spec or coverage file is out of sync (edited by hand or not regenerated). CI runs it on every push.
+
 Governance applies before generation: models whose `baseUrl` is not an authorized target are rejected. Models without oracles are rejected too: no oracle, no assertion.
+
+## CI
+GitHub Actions (`.github/workflows/ci.yml`): typecheck + unit tests, then `design:check` and e2e on Firefox and Chromium. The Allure report is uploaded as an artifact on every run, and Playwright evidence (screenshots, videos, traces) on failure.
 
 ## Governance
 See [AGENTS.md](AGENTS.md). In short:

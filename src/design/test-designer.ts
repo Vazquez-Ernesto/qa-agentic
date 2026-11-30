@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { assertAuthorized, PolicyViolationError, type TargetsConfig } from '../governance/policy.ts';
 import type { FeatureModel } from './feature-model.ts';
 import { generateScenarios, type TestScenario } from './scenario-generator.ts';
@@ -38,13 +38,18 @@ export function designFeature(model: FeatureModel, config: TargetsConfig, source
   };
 }
 
+export function expectedPaths(model: FeatureModel): WrittenFiles {
+  return {
+    specPath: join(GENERATED_SPECS_DIR, model.target, `${basename(model.feature)}.spec.ts`).replace(/\\/g, '/'),
+    coveragePath: join(COVERAGE_DIR, `${model.target}-${basename(model.feature)}.md`).replace(/\\/g, '/'),
+  };
+}
+
 export function writeDesign(model: FeatureModel, output: DesignOutput): WrittenFiles {
-  const specDir = join(GENERATED_SPECS_DIR, model.target);
-  mkdirSync(specDir, { recursive: true });
-  mkdirSync(COVERAGE_DIR, { recursive: true });
-  const specPath = join(specDir, `${basename(model.feature)}.spec.ts`);
-  const coveragePath = join(COVERAGE_DIR, `${model.target}-${basename(model.feature)}.md`);
-  writeFileSync(specPath, output.spec);
-  writeFileSync(coveragePath, output.coverage);
-  return { specPath, coveragePath };
+  const paths = expectedPaths(model);
+  mkdirSync(dirname(paths.specPath), { recursive: true });
+  mkdirSync(dirname(paths.coveragePath), { recursive: true });
+  writeFileSync(paths.specPath, output.spec);
+  writeFileSync(paths.coveragePath, output.coverage);
+  return paths;
 }
