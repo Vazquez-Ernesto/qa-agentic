@@ -39,4 +39,12 @@ export class CheckoutPage {
   async subtotalValue(): Promise<number> {
     return parsePrice((await this.subtotal.textContent()) ?? '');
   }
+
+  async taxValue(): Promise<number> {
+    return parsePrice((await this.page.getByTestId('tax-label').textContent()) ?? '');
+  }
+
+  async totalValue(): Promise<number> {
+    return parsePrice((await this.page.getByTestId('total-label').textContent()) ?? '');
+  }
 }

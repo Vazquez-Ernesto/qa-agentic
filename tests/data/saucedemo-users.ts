@@ -8,4 +8,5 @@ export const USERS = {
   standard: 'standard_user',
   lockedOut: 'locked_out_user',
   problem: 'problem_user',
+  visual: 'visual_user',
 } as const;

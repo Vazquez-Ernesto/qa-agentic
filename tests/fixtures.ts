@@ -4,6 +4,7 @@ import { installNavigationGuard } from '../src/governance/navigation-guard.ts';
 import { attachEvidence, startEvidence, type EvidenceLog } from '../src/evidence/evidence-collector.ts';
 import { HistoryStore } from '../src/history/history-store.ts';
 import { outcomeOf } from '../src/history/outcome.ts';
+import { FunctionalValidator } from '../src/validation/functional-validator.ts';
 
 function recordHistory(testInfo: TestInfo): void {
   const runId = process.env.QA_RUN_ID;
@@ -21,7 +22,12 @@ function recordHistory(testInfo: TestInfo): void {
   store.close();
 }
 
-export const test = base.extend<{ evidence: EvidenceLog }>({
+export const test = base.extend<{ evidence: EvidenceLog; validator: FunctionalValidator }>({
+  validator: async ({ page }, use, testInfo) => {
+    const validator = new FunctionalValidator(page, testInfo);
+    await use(validator);
+    await validator.finish();
+  },
   evidence: [
     async ({ page }, use, testInfo) => {
       const log = startEvidence(page);

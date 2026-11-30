@@ -36,7 +36,30 @@ CREATE TABLE IF NOT EXISTS results (
   error TEXT,
   attachments TEXT NOT NULL,
   recorded_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS findings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  run_id TEXT NOT NULL REFERENCES runs(id),
+  test_title TEXT NOT NULL,
+  check_id TEXT NOT NULL,
+  description TEXT NOT NULL,
+  expected TEXT NOT NULL,
+  actual TEXT NOT NULL,
+  evidence TEXT NOT NULL,
+  draft_path TEXT NOT NULL,
+  recorded_at TEXT NOT NULL
 );`;
+
+export interface FindingRecord {
+  runId: string;
+  testTitle: string;
+  checkId: string;
+  description: string;
+  expected: string;
+  actual: string;
+  evidence: string[];
+  draftPath: string;
+}
 
 export class HistoryStore {
   private readonly db: DatabaseSync;
@@ -81,9 +104,41 @@ export class HistoryStore {
     return rows.map(toResultRecord);
   }
 
+  recordFinding(finding: FindingRecord): void {
+    this.db
+      .prepare(
+        `INSERT INTO findings (run_id, test_title, check_id, description, expected, actual, evidence, draft_path, recorded_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        finding.runId, finding.testTitle, finding.checkId, finding.description, finding.expected,
+        finding.actual, JSON.stringify(finding.evidence), finding.draftPath, new Date().toISOString(),
+      );
+  }
+
+  findingsFor(runId: string): FindingRecord[] {
+    const rows = this.db
+      .prepare('SELECT * FROM findings WHERE run_id = ? ORDER BY id')
+      .all(runId) as Record<string, unknown>[];
+    return rows.map(toFindingRecord);
+  }
+
   close(): void {
     this.db.close();
   }
+}
+
+function toFindingRecord(row: Record<string, unknown>): FindingRecord {
+  return {
+    runId: String(row.run_id),
+    testTitle: String(row.test_title),
+    checkId: String(row.check_id),
+    description: String(row.description),
+    expected: String(row.expected),
+    actual: String(row.actual),
+    evidence: JSON.parse(String(row.evidence)) as string[],
+    draftPath: String(row.draft_path),
+  };
 }
 
 function toResultRecord(row: Record<string, unknown>): TestResultRecord {

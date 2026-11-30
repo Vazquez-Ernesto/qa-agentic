@@ -6,7 +6,7 @@ description: Review the evidence of a test run (Allure results, screenshots, con
 # QA evidence review
 
 ## Steps
-1. List the run: `npm run history -- 1`.
+1. List the run: `npm run history -- 1`. It also prints FunctionalValidator **findings** with their screenshot and `bug-draft-*.json`; lint each draft with `npm run lint:report -- <draft>` and reproduce it 3 times before it becomes a real report.
 2. For each failed test, open its evidence in `test-results/<test>/` (screenshot, `trace.zip`, logs) or in the Allure report.
 3. Classify the failure:
    - **Product defect**: reproducible, contradicts a clear oracle (rule, total, message).

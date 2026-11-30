@@ -23,6 +23,17 @@ export class InventoryPage {
     this.cartLink = page.getByTestId('shopping-cart-link');
   }
 
+  /** Price shown in the product card whose name matches exactly. */
+  async priceOf(productName: string): Promise<number> {
+    await this.waitForItems();
+    const card = this.items.filter({ has: this.page.getByTestId('inventory-item-name').getByText(productName, { exact: true }) });
+    return parsePrice((await card.getByTestId('inventory-item-price').textContent()) ?? '');
+  }
+
+  async openProduct(productName: string): Promise<void> {
+    await this.itemNames.getByText(productName, { exact: true }).click();
+  }
+
   async addToCart(productSlug: string): Promise<void> {
     await this.page.getByTestId(`add-to-cart-${productSlug}`).click();
   }

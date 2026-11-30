@@ -44,6 +44,19 @@ It generates, deterministically:
 
 Governance applies before generation: models whose `baseUrl` is not an authorized target are rejected. Models without oracles are rejected too: no oracle, no assertion.
 
+## FunctionalValidator (Phase 3)
+Cross-view oracles: the same product price must be identical in the list, detail, cart and overview, and totals must add up (item total = Σ line items, total = item total + tax).
+
+```ts
+test('price and totals are consistent', async ({ page, validator }) => {
+  const flow = await observePurchaseFlow(page, USERS.standard);
+  await validator.verify(checkConsistency('PRICE-CONSISTENCY', 'backpack price across views', flow.price), ctx);
+  await validator.verify(checkSum('GRAND-TOTAL', 'total vs item total plus tax', [flow.subtotal, flow.tax], flow.total), ctx);
+});
+```
+
+On failure the validator takes its own screenshot, stores a **finding** in SQLite (`npm run history`) and writes `bug-draft-<check>.json`, which passes `npm run lint:report`. Ground truth: `visual_user` shows a random list price (observed 10/10 runs) and is detected on both browsers.
+
 ## CI
 GitHub Actions (`.github/workflows/ci.yml`): typecheck + unit tests, then `design:check` and e2e on Firefox and Chromium. The Allure report is uploaded as an artifact on every run, and Playwright evidence (screenshots, videos, traces) on failure.
 
@@ -64,7 +77,7 @@ See [AGENTS.md](AGENTS.md). In short:
 |---|---|---|
 | 1 | Repo, governance, Playwright, evidence, Allure, SQLite, linter, framework tests | ✅ |
 | 2 | TestDesigner agent: feature models → scenarios → generated specs + coverage | ✅ |
-| 3 | FunctionalValidator: oracle-based checks across views | ⏳ |
-| 4 | BugAnalyzer: classification, reproducibility, duplicate detection | ⏳ |
-| 5 | ReportGenerator + dashboards; second target (AcademyBugs) with precision/recall vs planted bugs | ⏳ |
+| 3 | FunctionalValidator: cross-view consistency and sum oracles, findings and bug-report drafts | ✅ |
+| 4 | BugAnalyzer: classification, reproducibility (auto re-run), duplicate detection over findings | ⏳ |
+| 5 | ReportGenerator + dashboards; second practice target with precision/recall vs planted bugs | ⏳ |
 | 6 | Java adapter for existing Selenium/Cucumber suites | ⏳ |

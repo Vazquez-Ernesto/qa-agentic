@@ -1,4 +1,4 @@
-import { HistoryStore } from '../history/history-store.ts';
+import { HistoryStore, type FindingRecord } from '../history/history-store.ts';
 
 const store = new HistoryStore();
 const runs = store.listRuns(Number(process.argv[2] ?? 5));
@@ -16,6 +16,16 @@ for (const run of runs) {
   console.log(`  ${passed} passed | ${detected} planted defects detected | ${problems} problems | ${results.length} total`);
   for (const r of results) {
     console.log(`  [${r.status.padEnd(16)}] ${r.title} (${r.durationMs} ms)`);
+  }
+  printFindings(store.findingsFor(run.id));
+}
+
+function printFindings(findings: FindingRecord[]): void {
+  if (findings.length === 0) return;
+  console.log(`  Findings (${findings.length}):`);
+  for (const f of findings) {
+    console.log(`    ${f.checkId} ${f.testTitle}\n      expected: ${f.expected}\n      actual:   ${f.actual}`);
+    console.log(`      draft:    ${f.draftPath}\n      evidence: ${f.evidence.join(', ')}`);
   }
 }
 
