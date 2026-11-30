@@ -1,0 +1,15 @@
+{
+  "authorizedTargets": [
+    {
+      "name": "saucedemo",
+      "baseUrl": "https://www.saucedemo.com",
+      "purpose": "Public practice site built for test automation training.",
+      "automationAllowed": true
+    }
+  ],
+  "blockedHosts": [
+    "utest.com",
+    "applause.com",
+    "applausemail.com"
+  ]
+}

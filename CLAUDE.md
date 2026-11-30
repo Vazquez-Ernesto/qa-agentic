@@ -1,0 +1,14 @@
+# CLAUDE.md
+
+Read and follow `AGENTS.md` before any change. It contains the governance rules, architecture and verification steps.
+
+## Commands
+- `npm run typecheck` — TypeScript strict check
+- `npm run test:unit` — framework tests (Vitest)
+- `npm run test:e2e` — Playwright against authorized targets (SauceDemo)
+- `npm run report:generate && npm run report:open` — Allure report
+- `npm run history` — last runs stored in SQLite
+- `npm run lint:report -- <report.json>` — validate a bug report draft
+
+## Skills
+Project skills live in `.claude/skills/`: `qa-test-design`, `qa-bug-report`, `qa-evidence-review`.

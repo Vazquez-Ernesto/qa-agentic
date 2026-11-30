@@ -1,0 +1,50 @@
+# agentic-qa
+
+Governed QA automation framework: Playwright + TypeScript, evidence collection, SQLite traceability, Allure reporting and a bug-report linter. Built to grow into a multi-agent QA system that **only operates on authorized targets**.
+
+> First target: [SauceDemo](https://www.saucedemo.com), a public site built for automation practice, including planted defects used as ground truth.
+
+## Requirements
+- Node.js **24+** (uses native TypeScript execution and `node:sqlite`)
+- Java 8+ (only for the Allure CLI)
+- Git
+
+## Installation
+```bash
+npm install
+npx playwright install firefox chromium
+```
+
+## Usage
+```bash
+npm run typecheck        # TypeScript strict
+npm run test:unit        # framework tests (Vitest)
+npm run test:e2e         # Playwright e2e on SauceDemo (Firefox + Chromium)
+npm test                 # all of the above
+npm run report:generate  # build Allure report from allure-results/
+npm run report:open      # open it
+npm run history          # last runs from SQLite (.qa-history/history.db)
+npm run lint:report -- examples/bug-report.example.json
+```
+
+## Governance
+See [AGENTS.md](AGENTS.md). In short:
+- Allowlist in `config/targets.json`; the run aborts before opening a browser if `baseURL` is not authorized.
+- A navigation guard aborts any page navigation to non-authorized hosts and logs it as evidence.
+- uTest/Applause are explicitly blocked: their Terms of Use and AI Guidelines prohibit automation and GenAI analysis of their cycles.
+- No purchases (checkout stops before "Finish"), no real personal data, no auto-submitted reports.
+
+## Evidence per test
+- Screenshot (always), video and trace (on failure)
+- `browser-console.log`, `page-errors.log`, `blocked-navigations.log`
+- Result row in SQLite with status, duration, error and attachment paths
+
+## Roadmap
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Repo, governance, Playwright, evidence, Allure, SQLite, linter, framework tests | ✅ |
+| 2 | TestDesigner agent: scenario generation for allowlisted targets | ⏳ |
+| 3 | FunctionalValidator: oracle-based checks across views | ⏳ |
+| 4 | BugAnalyzer: classification, reproducibility, duplicate detection | ⏳ |
+| 5 | ReportGenerator + dashboards; second target (AcademyBugs) with precision/recall vs planted bugs | ⏳ |
+| 6 | Java adapter for existing Selenium/Cucumber suites | ⏳ |

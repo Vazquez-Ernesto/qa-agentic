@@ -1,0 +1,15 @@
+{
+  "title": "Windows 11 - Inventory - Products are not sorted by price when selecting Low to High",
+  "environment": "Windows 11 - Firefox",
+  "preconditions": "User is logged in as problem_user",
+  "steps": [
+    "Open https://www.saucedemo.com",
+    "Log in with a valid problem_user account",
+    "Select \"Price (low to high)\" in the sort dropdown"
+  ],
+  "expected": "Products are listed from the lowest to the highest price.",
+  "actual": "The product order does not change and prices are not ascending.",
+  "frequency": "Every time",
+  "evidence": ["test-results/saucedemo-known-defects-Kn-0e9d4-ce-low-to-high-is-ascending-firefox/test-finished-1.png"],
+  "reproducibility": "3/3"
+}
