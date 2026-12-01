@@ -20,15 +20,17 @@ These rules apply to every human and AI agent working in this repository.
 | Reporting | `src/reporting/` | Bug report model, formatter and linter |
 | Design (TestDesigner) | `src/design/` | Feature model → scenarios (positive/negative/BVA) → generated Playwright spec + coverage matrix |
 | Validation (FunctionalValidator) | `src/validation/` | Cross-view consistency and sum oracles; failures → screenshot, SQLite finding and linted bug-report draft |
+| Analysis (BugAnalyzer) | `src/analysis/` | Classifies failures from the run history: product-defect candidate, flaky, environment, planted defect lost, insufficient evidence |
 | Models | `models/<target>/` | Feature models (JSON). The single source of truth for generated specs |
-| CLI | `src/cli/` | `history`, `lint:report` and `design` commands |
+| CLI | `src/cli/` | `history`, `analyze`, `lint:report`, `design` and `design:check` commands |
 | E2E | `tests/e2e/` | Hand-written specs per target, page objects in `tests/pages/`, generated specs in `tests/e2e/generated/` |
 | Unit | `tests/unit/` | Vitest tests of the framework itself |
 
 Agents:
 - **TestDesigner** (`.claude/agents/test-designer.md`): deterministic core in `src/design/`, orchestrated by Claude Code. The LLM decides *what* to model; the code decides *how* to generate.
 - **FunctionalValidator** (`src/validation/`, `validator` fixture): verifies that the same value is identical in every view (reference = majority, so the outlier is blamed) and that totals add up. Uses soft assertions so every check runs. Failures produce evidence, a finding in SQLite and a bug-report **draft** that a human must reproduce and review — drafts are never submitted.
-- Planned: BugAnalyzer, ReportGenerator — always operating on authorized targets only.
+- **BugAnalyzer** (`src/analysis/`, `npm run analyze`): deterministic rules over the SQLite history. A product-defect candidate needs ≥ 2 consecutive failing runs with the same error signature; a single failure is never a defect. It classifies, it does not report: a human reproduces every candidate.
+- Planned: ReportGenerator — always operating on authorized targets only.
 
 Oracles never pass on empty input: consistency needs ≥ 2 observations, sums need ≥ 1 part, list oracles wait for items.
 

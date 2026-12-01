@@ -24,6 +24,7 @@ npm test                 # all of the above
 npm run report:generate  # build Allure report from allure-results/
 npm run report:open      # open it
 npm run history          # last runs from SQLite (.qa-history/history.db)
+npm run analyze -- 10    # BugAnalyzer: classify failures of the last 10 runs
 npm run lint:report -- examples/bug-report.example.json
 npm run design -- models/saucedemo/login.json models/saucedemo/checkout-information.json
 ```
@@ -57,6 +58,19 @@ test('price and totals are consistent', async ({ page, validator }) => {
 
 On failure the validator takes its own screenshot, stores a **finding** in SQLite (`npm run history`) and writes `bug-draft-<check>.json`, which passes `npm run lint:report`. Ground truth: `visual_user` shows a random list price (observed 10/10 runs) and is detected on both browsers.
 
+## BugAnalyzer (Phase 4)
+A failing test is not a bug yet. `npm run analyze -- <runs>` reads the SQLite history (every attempt, retries included) and classifies each test that needs attention with deterministic rules:
+
+| Category | Rule | Next action |
+|---|---|---|
+| `product-defect-candidate` | Failed in the last ≥ 2 runs with the **same** error signature | Reproduce by hand 3 times, then write the report |
+| `planted-defect-lost` | A `test.fail()` test passed | Verify and update the planted defect |
+| `flaky` | Failed and later passed with the same code (retry or across runs) | Fix the test; never report it as a product defect |
+| `environment` | Test/navigation timeout, network or browser errors | Re-run; not a product defect |
+| `insufficient-evidence` | A single failing run, or failures with different errors | Re-run with `--repeat-each=3` |
+
+Error signatures ignore colour codes and durations but keep values, so `Received: 1` and `Received: 2` are different failures. A single failure is never called a product defect.
+
 ## CI
 GitHub Actions (`.github/workflows/ci.yml`): typecheck + unit tests, then `design:check` and e2e on Firefox and Chromium. The Allure report is uploaded as an artifact on every run, and Playwright evidence (screenshots, videos, traces) on failure.
 
@@ -78,6 +92,7 @@ See [AGENTS.md](AGENTS.md). In short:
 | 1 | Repo, governance, Playwright, evidence, Allure, SQLite, linter, framework tests | ✅ |
 | 2 | TestDesigner agent: feature models → scenarios → generated specs + coverage | ✅ |
 | 3 | FunctionalValidator: cross-view consistency and sum oracles, findings and bug-report drafts | ✅ |
-| 4 | BugAnalyzer: classification, reproducibility (auto re-run), duplicate detection over findings | ⏳ |
+| 4 | BugAnalyzer: failure classification over the run history (product defect / flaky / environment / planted / insufficient evidence) | ✅ |
+| 4b | BugAnalyzer: automatic re-run of `insufficient-evidence` tests, duplicate detection over findings | ⏳ |
 | 5 | ReportGenerator + dashboards; second practice target with precision/recall vs planted bugs | ⏳ |
 | 6 | Java adapter for existing Selenium/Cucumber suites | ⏳ |

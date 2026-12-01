@@ -104,6 +104,18 @@ export class HistoryStore {
     return rows.map(toResultRecord);
   }
 
+  /** Results of the last `runLimit` runs, oldest run first and in recording order inside each run. */
+  recentResults(runLimit: number): TestResultRecord[] {
+    const rows = this.db
+      .prepare(
+        `SELECT r.* FROM results r
+         JOIN (SELECT id, started_at FROM runs ORDER BY started_at DESC LIMIT ?) recent ON r.run_id = recent.id
+         ORDER BY recent.started_at, r.id`,
+      )
+      .all(runLimit) as Record<string, unknown>[];
+    return rows.map(toResultRecord);
+  }
+
   recordFinding(finding: FindingRecord): void {
     this.db
       .prepare(

@@ -31,6 +31,16 @@ describe('HistoryStore', () => {
     expect(results[1]).toMatchObject({ status: 'failed', error: 'expected 2 got 1', attachments: ['shot.png', 'console.log'] });
   });
 
+  it('returns the results of the last N runs, oldest run first', () => {
+    for (const [id, hour] of [['run-1', '10'], ['run-3', '12'], ['run-2', '11']]) {
+      store.startRun({ id, target: 'saucedemo', startedAt: `2026-11-30T${hour}:00:00.000Z` });
+      store.recordResult({ runId: id, testId: 't1', title: 'a', status: 'failed', durationMs: 1, attachments: [] });
+      store.recordResult({ runId: id, testId: 't1', title: 'a', status: 'passed', durationMs: 1, attachments: [] });
+    }
+    const recent = store.recentResults(2);
+    expect(recent.map((r) => `${r.runId}:${r.status}`)).toEqual(['run-2:failed', 'run-2:passed', 'run-3:failed', 'run-3:passed']);
+  });
+
   it('keeps results isolated per run', () => {
     store.startRun({ id: 'run-1', target: 'saucedemo', startedAt: '2026-11-30T10:00:00.000Z' });
     store.startRun({ id: 'run-2', target: 'saucedemo', startedAt: '2026-11-30T11:00:00.000Z' });
