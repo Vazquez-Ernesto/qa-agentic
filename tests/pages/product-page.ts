@@ -12,7 +12,9 @@ export class ProductPage {
     this.addToCartButton = page.getByTestId('add-to-cart');
   }
 
+  /** The inventory list uses the same price test id: read only once the detail page has loaded. */
   async priceValue(): Promise<number> {
+    await this.page.waitForURL(/\/inventory-item\.html/);
     return parsePrice((await this.price.textContent()) ?? '');
   }
 }

@@ -31,6 +31,12 @@ export class CheckoutPage {
     await this.continueButton.click();
   }
 
+  /** The previous page shows prices with the same test id: read only once the cart has loaded. */
+  async firstCartPrice(): Promise<number> {
+    await this.page.waitForURL(/\/cart\.html/);
+    return parsePrice((await this.itemPrices.first().textContent()) ?? '');
+  }
+
   async lineItemsTotal(): Promise<number> {
     const prices = (await this.itemPrices.allTextContents()).map(parsePrice);
     return Math.round(prices.reduce((sum, p) => sum + p, 0) * 100) / 100;

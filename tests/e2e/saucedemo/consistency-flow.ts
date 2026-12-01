@@ -39,7 +39,7 @@ export async function observePurchaseFlow(page: Page, user: string): Promise<Flo
   await product.addToCartButton.click();
   await inventory.cartLink.click();
   const checkout = new CheckoutPage(page);
-  const cartPrice = parsePrice((await checkout.itemPrices.first().textContent()) ?? '');
+  const cartPrice = await checkout.firstCartPrice();
   await checkout.checkoutButton.click();
   await checkout.fillCustomerInfo({ firstName: 'Ada', lastName: 'Lovelace', postalCode: '1000' });
   const earlier: Observation[] = [
