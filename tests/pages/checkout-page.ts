@@ -33,8 +33,9 @@ export class CheckoutPage {
 
   /** The previous page shows prices with the same test id: read only once the cart has loaded. */
   async firstCartPrice(): Promise<number> {
-    await this.page.waitForURL(/\/cart\.html/);
-    return parsePrice((await this.itemPrices.first().textContent()) ?? '');
+    // Scoped to the cart list: the URL alone changes before the SPA renders the cart.
+    const cartPrice = this.page.getByTestId('cart-list').getByTestId('inventory-item-price').first();
+    return parsePrice((await cartPrice.textContent()) ?? '');
   }
 
   async lineItemsTotal(): Promise<number> {
