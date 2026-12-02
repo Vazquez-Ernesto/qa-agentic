@@ -1,12 +1,8 @@
 import type { TestResultRecord } from '../history/history-store.ts';
 import { failureSignature, isEnvironmentFailure, isFailing } from './failure-signature.ts';
+import type { Category } from './category.ts';
 
-export type Category =
-  | 'product-defect-candidate'
-  | 'flaky'
-  | 'environment'
-  | 'planted-defect-lost'
-  | 'insufficient-evidence';
+export type { Category };
 
 /** Attempts of one test, grouped per run (retries stay inside their run), oldest run first. */
 export interface TestHistory {

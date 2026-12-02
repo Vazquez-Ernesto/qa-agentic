@@ -1,4 +1,5 @@
 import { HistoryStore, type FindingRecord } from '../history/history-store.ts';
+import { summarize } from '../history/summary.ts';
 
 const store = new HistoryStore();
 const runs = store.listRuns(Number(process.argv[2] ?? 5));
@@ -9,11 +10,9 @@ if (runs.length === 0) {
 
 for (const run of runs) {
   const results = store.resultsFor(run.id);
-  const passed = results.filter((r) => r.status === 'passed').length;
-  const detected = results.filter((r) => r.status === 'expected-failure').length;
-  const problems = results.length - passed - detected;
+  const { passed, plantedDetected, problems, total } = summarize(results);
   console.log(`\nRun ${run.id} | ${run.target} | ${run.startedAt}`);
-  console.log(`  ${passed} passed | ${detected} planted defects detected | ${problems} problems | ${results.length} total`);
+  console.log(`  ${passed} passed | ${plantedDetected} planted defects detected | ${problems} problems | ${total} total`);
   for (const r of results) {
     console.log(`  [${r.status.padEnd(16)}] ${r.title} (${r.durationMs} ms)`);
   }
