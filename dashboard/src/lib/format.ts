@@ -1,5 +1,4 @@
 // Pure helpers: no React, no DOM. Unit tested in tests/unit/dashboard/format.test.ts.
-import type { Category } from '../../../src/analysis/category.ts';
 import type { RunSummary } from '../../../src/reporting/dashboard-contract.ts';
 
 /** Share of tests that behaved as expected: passed, or a planted defect that was detected. */
@@ -13,19 +12,11 @@ export function formatDuration(ms: number): string {
   return `${(ms / 1000).toFixed(1)} s`;
 }
 
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString('en-GB', {
-    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC',
+export function formatDate(iso: string, locale = 'en-GB'): string {
+  return new Date(iso).toLocaleString(locale, {
+    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC',
   }) + ' UTC';
 }
-
-export const CATEGORY_LABEL: Record<Category, string> = {
-  'product-defect-candidate': 'Product defect candidate',
-  'planted-defect-lost': 'Planted defect lost',
-  flaky: 'Flaky',
-  environment: 'Environment',
-  'insufficient-evidence': 'Insufficient evidence',
-};
 
 export type StatusTone = 'good' | 'detected' | 'critical' | 'neutral';
 
@@ -35,13 +26,6 @@ export function statusTone(status: string): StatusTone {
   if (status === 'skipped') return 'neutral';
   return 'critical';
 }
-
-export const STATUS_LABEL: Record<StatusTone, string> = {
-  good: 'Passed',
-  detected: 'Planted defect detected',
-  critical: 'Problem',
-  neutral: 'Skipped',
-};
 
 /** Round the axis maximum up to a multiple of `step` so gridlines land on whole numbers. */
 export function niceMax(value: number, step = 10): number {

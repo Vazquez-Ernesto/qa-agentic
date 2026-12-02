@@ -1,19 +1,23 @@
+import { useLanguage } from '../i18n/LanguageContext.tsx';
+
 const REPO_URL = 'https://github.com/Vazquez-Ernesto/qa-agentic';
 
 export function Header() {
+  const { t, lang, toggle } = useLanguage();
   return (
     <header className="header">
       <div>
         <p className="eyebrow">agentic-qa</p>
-        <h1>Quality dashboard</h1>
-        <p className="lede">
-          Governed Playwright runs on Firefox and Chromium, cross-view oracles and a rule-based BugAnalyzer that
-          separates product defects from flaky tests and environment noise.
-        </p>
+        <h1>{t.title}</h1>
+        <p className="lede">{t.lede}</p>
       </div>
       <nav className="header__links" aria-label="Project links">
-        <a href="./allure/index.html">Allure report</a>
-        <a href={REPO_URL}>Source on GitHub</a>
+        <button type="button" className="lang-toggle" onClick={toggle} aria-label={t.switchLabel}
+          lang={lang === 'en' ? 'es' : 'en'}>
+          {t.switchTo}
+        </button>
+        <a href="./allure/index.html">{t.allure}</a>
+        <a href={REPO_URL}>{t.source}</a>
       </nav>
     </header>
   );

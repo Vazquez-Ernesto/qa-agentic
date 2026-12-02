@@ -1,15 +1,14 @@
 import type { VerdictRow } from '../../../src/reporting/dashboard-contract.ts';
-import { CATEGORY_LABEL } from '../lib/format.ts';
+import { useLanguage } from '../i18n/LanguageContext.tsx';
 
 export function Verdicts({ verdicts, analyzedRuns }: { verdicts: VerdictRow[]; analyzedRuns: number }) {
+  const { t } = useLanguage();
   return (
     <section className="card" aria-labelledby="verdicts-title">
-      <h2 id="verdicts-title">BugAnalyzer verdicts</h2>
-      <p className="card__intro">
-        Deterministic rules over the last {analyzedRuns} runs. A single failure is never called a product defect.
-      </p>
+      <h2 id="verdicts-title">{t.verdicts.title}</h2>
+      <p className="card__intro">{t.verdicts.intro(analyzedRuns)}</p>
       {verdicts.length === 0 ? (
-        <p className="empty">✓ Nothing needs attention: every test behaved consistently.</p>
+        <p className="empty">✓ {t.verdicts.none}</p>
       ) : (
         <ul className="verdicts">
           {verdicts.map((v) => <VerdictItem key={`${v.browser}-${v.name}`} verdict={v} />)}
@@ -20,16 +19,19 @@ export function Verdicts({ verdicts, analyzedRuns }: { verdicts: VerdictRow[]; a
 }
 
 function VerdictItem({ verdict }: { verdict: VerdictRow }) {
+  const { t } = useLanguage();
+  const reason = t.verdicts.reason?.[verdict.category] ?? verdict.reason;
+  const action = t.verdicts.action?.[verdict.category] ?? verdict.nextAction;
   return (
     <li className="verdict">
       <div className="verdict__head">
-        <span className={`badge badge--${verdict.category}`}>{CATEGORY_LABEL[verdict.category]}</span>
+        <span className={`badge badge--${verdict.category}`}>{t.verdicts.category[verdict.category]}</span>
         <span className="verdict__name">{verdict.name}</span>
         <span className="chip">{verdict.browser}</span>
       </div>
-      <p>{verdict.reason} Failed in {verdict.failedRuns} of {verdict.observedRuns} runs.</p>
+      <p>{reason} {t.verdicts.failedIn(verdict.failedRuns, verdict.observedRuns)}</p>
       {verdict.lastError && <pre className="error">{verdict.lastError}</pre>}
-      <p className="next">Next action: {verdict.nextAction}</p>
+      <p className="next">{t.verdicts.next}: {action}</p>
     </li>
   );
 }

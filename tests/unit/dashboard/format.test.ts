@@ -22,6 +22,7 @@ describe('formatDuration', () => {
 describe('formatDate', () => {
   it('is deterministic (UTC)', () => {
     expect(formatDate('2026-12-01T23:03:14.297Z')).toBe('01 Dec, 23:03 UTC');
+    expect(formatDate('2026-12-02T02:48:00.000Z', 'es-AR')).toMatch(/02:48 UTC$/);
   });
 });
 

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import type { RunSummary } from '../../../src/reporting/dashboard-contract.ts';
+import { useLanguage } from '../i18n/LanguageContext.tsx';
 import { formatDate, niceMax } from '../lib/format.ts';
 
 // Stack order, bottom to top. Colours come from CSS tokens validated for both themes.
 const SEGMENTS = [
-  { key: 'passed', label: 'Passed', icon: '✓', className: 'seg--good' },
-  { key: 'plantedDetected', label: 'Planted defects detected', icon: '◆', className: 'seg--detected' },
-  { key: 'problems', label: 'Problems', icon: '✕', className: 'seg--critical' },
+  { key: 'passed', icon: '✓', className: 'seg--good' },
+  { key: 'plantedDetected', icon: '◆', className: 'seg--detected' },
+  { key: 'problems', icon: '✕', className: 'seg--critical' },
 ] as const;
 
 const WIDTH = 720;
@@ -15,6 +16,7 @@ const PAD = { top: 12, right: 8, bottom: 28, left: 32 };
 const GAP = 2;
 
 export function RunTrend({ runs }: { runs: RunSummary[] }) {
+  const { t } = useLanguage();
   const [active, setActive] = useState<number | null>(null);
   const max = niceMax(Math.max(...runs.map((r) => r.total)));
   const plotH = HEIGHT - PAD.top - PAD.bottom;
@@ -23,10 +25,10 @@ export function RunTrend({ runs }: { runs: RunSummary[] }) {
   const y = (value: number) => PAD.top + plotH - (value / max) * plotH;
   return (
     <section className="card" aria-labelledby="trend-title">
-      <h2 id="trend-title">Runs over time</h2>
+      <h2 id="trend-title">{t.trend.title}</h2>
       <Legend />
       <div className="chart">
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={`Stacked results of the last ${runs.length} runs`}>
+        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={t.trend.aria(runs.length)}>
           <Grid max={max} y={y} />
           {runs.map((run, i) => (
             <Bar key={run.id} run={run} x={PAD.left + slot * i + (slot - barW) / 2} width={barW} y={y}
@@ -41,10 +43,11 @@ export function RunTrend({ runs }: { runs: RunSummary[] }) {
 }
 
 function Legend() {
+  const { t } = useLanguage();
   return (
     <ul className="legend">
       {SEGMENTS.map((s) => (
-        <li key={s.key}><span className={`swatch ${s.className}`} aria-hidden="true" /> {s.icon} {s.label}</li>
+        <li key={s.key}><span className={`swatch ${s.className}`} aria-hidden="true" /> {s.icon} {t.trend.segments[s.key]}</li>
       ))}
     </ul>
   );
@@ -70,6 +73,8 @@ interface BarProps {
 }
 
 function Bar({ run, x, width, y, slotX, slotW, index, onHover }: BarProps) {
+  const { t } = useLanguage();
+  const seg = t.trend.segments;
   let base = 0;
   const visible = SEGMENTS.filter((s) => run[s.key] > 0);
   return (
@@ -83,7 +88,7 @@ function Bar({ run, x, width, y, slotX, slotW, index, onHover }: BarProps) {
       })}
       <text className="axis-label" x={slotX + slotW / 2} y={HEIGHT - 8} textAnchor="middle">#{index + 1}</text>
       <rect className="hit" x={slotX} y={0} width={slotW} height={HEIGHT} tabIndex={0}
-        aria-label={`Run ${index + 1}: ${run.passed} passed, ${run.plantedDetected} planted detected, ${run.problems} problems`}
+        aria-label={`${t.trend.run} ${index + 1}: ${seg.passed} ${run.passed}, ${seg.plantedDetected} ${run.plantedDetected}, ${seg.problems} ${run.problems}`}
         onMouseEnter={() => onHover(index)} onMouseLeave={() => onHover(null)}
         onFocus={() => onHover(index)} onBlur={() => onHover(null)} />
     </g>
@@ -97,26 +102,29 @@ function barPath({ x, y, w, h }: { x: number; y: number; w: number; h: number },
 }
 
 function Tooltip({ run, index, left }: { run: RunSummary; index: number; left: number }) {
+  const { t } = useLanguage();
   return (
     <div className="tooltip" style={{ left: `${left}%` }} role="status">
-      <strong>Run #{index + 1}</strong>
-      <span className="tooltip__muted">{formatDate(run.startedAt)}</span>
+      <strong>{t.trend.run} #{index + 1}</strong>
+      <span className="tooltip__muted">{formatDate(run.startedAt, t.dateLocale)}</span>
       {SEGMENTS.map((s) => (
-        <span key={s.key}><span className={`swatch ${s.className}`} aria-hidden="true" /> {s.label}: <b>{run[s.key]}</b></span>
+        <span key={s.key}><span className={`swatch ${s.className}`} aria-hidden="true" /> {t.trend.segments[s.key]}: <b>{run[s.key]}</b></span>
       ))}
     </div>
   );
 }
 
 function TrendTable({ runs }: { runs: RunSummary[] }) {
+  const { t } = useLanguage();
+  const seg = t.trend.segments;
   return (
     <details className="table-view">
-      <summary>Show as table</summary>
+      <summary>{t.trend.showTable}</summary>
       <table>
-        <thead><tr><th>Run</th><th>Started</th><th>Passed</th><th>Planted detected</th><th>Problems</th><th>Total</th></tr></thead>
+        <thead><tr><th>{t.trend.run}</th><th>{t.trend.started}</th><th>{seg.passed}</th><th>{seg.plantedDetected}</th><th>{seg.problems}</th><th>{t.trend.total}</th></tr></thead>
         <tbody>
           {runs.map((r, i) => (
-            <tr key={r.id}><td>#{i + 1}</td><td>{formatDate(r.startedAt)}</td><td>{r.passed}</td><td>{r.plantedDetected}</td><td>{r.problems}</td><td>{r.total}</td></tr>
+            <tr key={r.id}><td>#{i + 1}</td><td>{formatDate(r.startedAt, t.dateLocale)}</td><td>{r.passed}</td><td>{r.plantedDetected}</td><td>{r.problems}</td><td>{r.total}</td></tr>
           ))}
         </tbody>
       </table>
