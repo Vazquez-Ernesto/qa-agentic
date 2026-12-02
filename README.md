@@ -25,6 +25,8 @@ npm run report:generate  # build Allure report from allure-results/
 npm run report:open      # open it
 npm run history          # last runs from SQLite (.qa-history/history.db)
 npm run analyze -- 10    # BugAnalyzer: classify failures of the last 10 runs
+npm run dashboard:data   # export the history to dashboard/public/data/history.json
+npm run dashboard:dev    # React dashboard with hot reload (Vite)
 npm run lint:report -- examples/bug-report.example.json
 npm run design -- models/saucedemo/login.json models/saucedemo/checkout-information.json
 ```
@@ -71,8 +73,18 @@ A failing test is not a bug yet. `npm run analyze -- <runs>` reads the SQLite hi
 
 Error signatures ignore colour codes and durations but keep values, so `Received: 1` and `Received: 2` are different failures. A single failure is never called a product defect.
 
+## Dashboard (Phase 5)
+**Live:** https://vazquez-ernesto.github.io/qa-agentic/ (the Allure report is published next to it under `/allure/`).
+
+A React + Vite app (`dashboard/`) that reads a JSON export of the SQLite history:
+- KPIs of the latest run: behaved as expected, planted defects detected, problems, verdicts that need attention.
+- Runs over time (stacked: passed / planted defects detected / problems) with tooltip and table view.
+- BugAnalyzer verdicts with their next action, FunctionalValidator findings and the latest results with filters.
+
+The export (`src/reporting/dashboard-data.ts`) is public by design: no local paths, no evidence files, practice-site data only. The browser imports only the types in `src/reporting/dashboard-contract.ts`.
+
 ## CI
-GitHub Actions (`.github/workflows/ci.yml`): typecheck + unit tests, then `design:check` and e2e on Firefox and Chromium. The Allure report is uploaded as an artifact on every run, and Playwright evidence (screenshots, videos, traces) on failure.
+GitHub Actions (`.github/workflows/ci.yml`): typecheck + unit tests, then `design:check` and e2e on Firefox and Chromium. On every push to `main` it publishes the dashboard and the Allure report to GitHub Pages, even when tests fail (a red run is what it must show). The SQLite history and the Allure trend persist between runs through the Actions cache (written only by `main`; GitHub evicts caches unused for 7 days, which resets the trend). Playwright evidence (screenshots, videos, traces) is uploaded as an artifact on failure.
 
 ## Governance
 See [AGENTS.md](AGENTS.md). In short:
@@ -94,5 +106,6 @@ See [AGENTS.md](AGENTS.md). In short:
 | 3 | FunctionalValidator: cross-view consistency and sum oracles, findings and bug-report drafts | ✅ |
 | 4 | BugAnalyzer: failure classification over the run history (product defect / flaky / environment / planted / insufficient evidence) | ✅ |
 | 4b | BugAnalyzer: automatic re-run of `insufficient-evidence` tests, duplicate detection over findings | ⏳ |
-| 5 | ReportGenerator + dashboards; second practice target with precision/recall vs planted bugs | ⏳ |
+| 5 | Dashboard (React) + Allure report published on GitHub Pages, history persisted across CI runs | ✅ |
+| 5b | Second practice target with precision/recall vs planted bugs | ⏳ |
 | 6 | Java adapter for existing Selenium/Cucumber suites | ⏳ |
