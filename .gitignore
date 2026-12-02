@@ -6,3 +6,6 @@ allure-report/
 .qa-history/
 .env
 *.log
+dashboard/dist/
+dashboard/public/data/
+site/

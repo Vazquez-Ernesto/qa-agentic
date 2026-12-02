@@ -8,7 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p dashboard",
     "test:unit": "vitest run",
     "pretest:e2e": "node -e \"require('node:fs').rmSync('allure-results',{recursive:true,force:true})\"",
     "test:e2e": "playwright test",
@@ -17,15 +17,24 @@
     "report:open": "allure open allure-report",
     "history": "node --no-warnings src/cli/history.ts",
     "analyze": "node --no-warnings src/cli/analyze.ts",
-    "lint:report":"node --no-warnings src/cli/lint-report.ts",
+    "lint:report": "node --no-warnings src/cli/lint-report.ts",
     "design": "node --no-warnings src/cli/design.ts",
-    "design:check": "node --no-warnings src/cli/design-check.ts"
+    "design:check": "node --no-warnings src/cli/design-check.ts",
+    "dashboard:data": "node --no-warnings src/cli/export-dashboard.ts",
+    "dashboard:dev": "vite dashboard",
+    "dashboard:build": "vite build dashboard",
+    "dashboard:preview": "vite preview dashboard --port 4173 --strictPort"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",
     "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "allure-commandline": "^2.32.0",
     "allure-playwright": "^3.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^5.8.0",
     "vitest": "^5.1.2"
   }
